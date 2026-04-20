@@ -197,7 +197,7 @@ export default function CompliancePage() {
           </div>
           <div className="flex items-center gap-3">
             <a
-              href="https://github.com/aiforcanadians/northclaw"
+              href="https://github.com/ai-for-canadians/northclaw"
               target="_blank"
               rel="noopener"
               className="text-[12px] font-medium border border-white/[0.1] hover:border-white/[0.2] text-gray-300 px-4 py-1.5 rounded-md transition-colors hover:bg-white/[0.03]"
@@ -361,7 +361,7 @@ export default function CompliancePage() {
             </p>
             <div className="flex items-center justify-center gap-3">
               <a
-                href="https://github.com/aiforcanadians/northclaw"
+                href="https://github.com/ai-for-canadians/northclaw"
                 target="_blank"
                 rel="noopener"
                 className="border border-white/[0.1] hover:border-white/[0.2] text-gray-300 text-sm font-medium px-6 py-2.5 rounded-lg transition-all hover:bg-white/[0.03]"

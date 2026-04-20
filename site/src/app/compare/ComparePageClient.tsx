@@ -251,7 +251,7 @@ export default function ComparePageClient() {
               source code review, and architecture analysis. We score ourselves
               by the same criteria. If you think we got something wrong,{" "}
               <a
-                href="https://github.com/aiforcanadians/northclaw/issues"
+                href="https://github.com/ai-for-canadians/northclaw/issues"
                 target="_blank"
                 rel="noopener"
                 className="text-red-400 hover:text-red-300 transition-colors underline underline-offset-2"

@@ -23,7 +23,7 @@ export function AnnouncementBar() {
       <p className="text-[12px] text-red-300">
         NorthClaw is now open source.{" "}
         <a
-          href="https://github.com/aiforcanadians/northclaw"
+          href="https://github.com/ai-for-canadians/northclaw"
           target="_blank"
           rel="noopener"
           className="underline hover:text-white transition-colors font-medium"

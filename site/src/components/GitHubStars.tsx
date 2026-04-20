@@ -6,7 +6,7 @@ export function GitHubStars() {
   const [stars, setStars] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch("https://api.github.com/repos/aiforcanadians/northclaw")
+    fetch("https://api.github.com/repos/ai-for-canadians/northclaw")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data) => setStars(data.stargazers_count))
       .catch(() => {});
@@ -14,7 +14,7 @@ export function GitHubStars() {
 
   return (
     <a
-      href="https://github.com/aiforcanadians/northclaw"
+      href="https://github.com/ai-for-canadians/northclaw"
       target="_blank"
       rel="noopener"
       className="flex items-center gap-2 text-[12px] text-gray-400 hover:text-white transition-colors px-3 py-1.5 rounded-md border border-white/[0.08] hover:border-white/[0.15]"

@@ -32,6 +32,52 @@ const CLAWS = [
   { name: "NemoClaw", lang: "Python", lines: "~20K", security: 7, compliance: 2, performance: 5, ecosystem: 7, audit: 5, sovereignty: 7, ours: false, color: "#84cc16" },
 ];
 
+const SKILL_CATEGORIES = [
+  {
+    name: "Compliance",
+    icon: "🛡️",
+    skills: [
+      { cmd: "/pia", desc: "Privacy impact assessment. Automated PIPEDA/Law 25 analysis." },
+      { cmd: "/dsar", desc: "Data subject access request. Export all stored personal data." },
+      { cmd: "/reg-monitor", desc: "Regulatory monitoring. Track changes to Canadian privacy law." },
+      { cmd: "/breach", desc: "Breach response workflow. Notification timelines and templates." },
+      { cmd: "/pii-scan", desc: "Scan agent memory and logs for unprotected personal data." },
+      { cmd: "/consent-export", desc: "Export consent records for regulatory requests. JSON, CSV, or text." },
+    ],
+  },
+  {
+    name: "Developer",
+    icon: "⚡",
+    skills: [
+      { cmd: "/code-review", desc: "Security-focused code review. OWASP top 10 checks." },
+      { cmd: "/sbom", desc: "Software bill of materials. Dependency audit and CVE scan." },
+      { cmd: "/secrets-scan", desc: "Scan repo for leaked credentials, tokens, and API keys." },
+      { cmd: "/iac-scan", desc: "Infrastructure-as-code review. Docker and Terraform checks." },
+    ],
+  },
+  {
+    name: "Enterprise",
+    icon: "🏢",
+    skills: [
+      { cmd: "/contract-review", desc: "Review vendor contracts for privacy and data residency clauses." },
+      { cmd: "/vendor-risk", desc: "Vendor risk assessment. Third-party data handling evaluation." },
+      { cmd: "/ai-governance", desc: "AI governance framework. Model cards, bias checks, audit trails." },
+      { cmd: "/whistleblower", desc: "Anonymous reporting channel. Encrypted intake and triage." },
+    ],
+  },
+  {
+    name: "System",
+    icon: "🔧",
+    skills: [
+      { cmd: "/help", desc: "List all available skills and usage." },
+      { cmd: "/status", desc: "Health check. Container, network, audit chain, consent DB." },
+      { cmd: "/demo", desc: "Interactive demo. Walk through NorthClaw capabilities." },
+      { cmd: "/egress", desc: "Manage network allowlist. Add or remove permitted domains." },
+      { cmd: "/new-skill", desc: "Create new skills from a template. Extend without touching core." },
+    ],
+  },
+];
+
 const STATS = [
   { value: "5", label: "Security layers" },
   { value: "<5K", label: "Lines of code" },
@@ -172,7 +218,7 @@ export default function LandingPage() {
             <a href="#get-started" className="bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition-all hover:shadow-lg hover:shadow-red-600/20">
               Get Started
             </a>
-            <a href="https://github.com/aiforcanadians/northclaw" target="_blank" rel="noopener" className="border border-white/[0.1] hover:border-white/[0.2] text-gray-300 text-sm font-medium px-6 py-2.5 rounded-lg transition-all hover:bg-white/[0.03]">
+            <a href="https://github.com/ai-for-canadians/northclaw" target="_blank" rel="noopener" className="border border-white/[0.1] hover:border-white/[0.2] text-gray-300 text-sm font-medium px-6 py-2.5 rounded-lg transition-all hover:bg-white/[0.03]">
               View on GitHub →
             </a>
           </div>
@@ -182,7 +228,7 @@ export default function LandingPage() {
             <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4 font-mono text-[13px] text-left">
               <div className="text-gray-600 mb-1"># Clone, setup, done</div>
               <div className="text-gray-300">
-                <span className="text-red-400">$</span> gh repo fork aiforcanadians/northclaw --clone
+                <span className="text-red-400">$</span> gh repo fork ai-for-canadians/northclaw --clone
               </div>
               <div className="text-gray-300">
                 <span className="text-red-400">$</span> cd northclaw && claude
@@ -299,7 +345,7 @@ export default function LandingPage() {
           <div className="max-w-lg mx-auto rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 text-left font-mono text-[13px] space-y-4">
             <div>
               <div className="text-gray-600 text-[11px] mb-1"># 1. Fork and clone</div>
-              <div className="text-gray-300"><span className="text-red-400">$</span> gh repo fork aiforcanadians/northclaw --clone</div>
+              <div className="text-gray-300"><span className="text-red-400">$</span> gh repo fork ai-for-canadians/northclaw --clone</div>
               <div className="text-gray-300"><span className="text-red-400">$</span> cd northclaw</div>
             </div>
             <div>
@@ -314,7 +360,7 @@ export default function LandingPage() {
           </div>
 
           <div className="mt-10 flex items-center justify-center gap-3">
-            <a href="https://github.com/aiforcanadians/northclaw" target="_blank" rel="noopener" className="bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition-all">
+            <a href="https://github.com/ai-for-canadians/northclaw" target="_blank" rel="noopener" className="bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition-all">
               View on GitHub
             </a>
             <a href="#docs" className="border border-white/[0.1] hover:border-white/[0.2] text-gray-300 text-sm font-medium px-6 py-2.5 rounded-lg transition-all">
@@ -330,22 +376,24 @@ export default function LandingPage() {
           <div className="text-center mb-12">
             <span className="text-[11px] font-mono text-red-500/60 uppercase tracking-widest">Documentation</span>
             <h2 className="text-2xl md:text-3xl font-bold mt-3 tracking-tight">Built-in skills for real work</h2>
+            <p className="text-gray-500 text-sm mt-3 max-w-lg mx-auto">19 skills across compliance, development, enterprise, and system operations. Each is a SKILL.md file — add your own without touching core.</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {[
-              { cmd: "/pipeline", desc: "Daily briefing. Overdue follow-ups, today's meetings, stale contacts." },
-              { cmd: "/debrief", desc: "Post-meeting processing. Decisions, commitments, intelligence extracted." },
-              { cmd: "/discover", desc: "Pre-meeting intel. Web research, past context, conversation approach." },
-              { cmd: "/proposal", desc: "Draft proposals. Value calculation before pricing. Verify pass included." },
-              { cmd: "/value-report", desc: "Monthly client value reports. 5-layer model with evidence." },
-              { cmd: "/egress add", desc: "Manage network allowlist. One command to allow a domain." },
-              { cmd: "/consent-export", desc: "Export consent records for regulatory requests. JSON, CSV, or text." },
-              { cmd: "/weekly", desc: "Monday review. Revenue, pipeline, decisions, content opportunities." },
-              { cmd: "/new-skill", desc: "Create new skills from a template. Extend without touching core." },
-            ].map((s, i) => (
-              <div key={i} className="p-4 rounded-lg border border-white/[0.06] bg-white/[0.02] hover:border-red-500/15 transition-colors">
-                <code className="text-[12px] font-mono text-red-400">{s.cmd}</code>
-                <p className="text-[12px] text-gray-500 mt-2 leading-relaxed">{s.desc}</p>
+          <div className="space-y-8">
+            {SKILL_CATEGORIES.map((cat) => (
+              <div key={cat.name}>
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-xl">{cat.icon}</span>
+                  <h3 className="text-sm font-semibold text-white tracking-tight">{cat.name}</h3>
+                  <span className="text-[10px] font-mono text-gray-600 bg-white/[0.04] px-2 py-0.5 rounded">{cat.skills.length}</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {cat.skills.map((s) => (
+                    <div key={s.cmd} className="p-4 rounded-lg border border-white/[0.06] bg-white/[0.02] hover:border-red-500/15 transition-colors">
+                      <code className="text-[12px] font-mono text-red-400">{s.cmd}</code>
+                      <p className="text-[12px] text-gray-500 mt-2 leading-relaxed">{s.desc}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
@@ -384,7 +432,7 @@ export default function LandingPage() {
             <span className="text-[11px] text-gray-700 ml-2">Compliant AI agents. Canadian infrastructure.</span>
           </div>
           <div className="flex items-center gap-5 text-[12px] text-gray-600">
-            <a href="https://github.com/aiforcanadians/northclaw" className="hover:text-gray-300 transition-colors">GitHub</a>
+            <a href="https://github.com/ai-for-canadians/northclaw" className="hover:text-gray-300 transition-colors">GitHub</a>
             <a href="#docs" className="hover:text-gray-300 transition-colors">Docs</a>
             <Link href="/compare" className="hover:text-gray-300 transition-colors">ClearClaw</Link>
             <Link href="/compliance" className="hover:text-gray-300 transition-colors">Compliance</Link>
