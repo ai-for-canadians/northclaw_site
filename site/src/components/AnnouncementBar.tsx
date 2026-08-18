@@ -21,14 +21,12 @@ export function AnnouncementBar() {
   return (
     <div className="relative bg-red-600/10 border-b border-red-500/20 px-4 py-2 text-center">
       <p className="text-[12px] text-red-300">
-        NorthClaw is now open source.{" "}
+        Free AI Assessment for mission-driven Canadian orgs.{" "}
         <a
-          href="https://github.com/ai-for-canadians/northclaw"
-          target="_blank"
-          rel="noopener"
+          href="#audit"
           className="underline hover:text-white transition-colors font-medium"
         >
-          Star us on GitHub →
+          Book yours →
         </a>
       </p>
       <button

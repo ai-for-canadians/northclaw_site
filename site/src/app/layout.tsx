@@ -18,15 +18,15 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://northclaw.org"),
   title: {
-    default: "NorthClaw — Compliance-First AI Agent Framework for Canadian Enterprise",
+    default: "NorthClaw — The Clear Box. Canadian AI data governance for mission-driven orgs.",
     template: "%s | NorthClaw",
   },
   description:
-    "CASL consent management. PIPEDA audit trails. Default-deny networking. Forked from NanoClaw. Built for Canadian enterprise. Open source.",
+    "NorthClaw catches sensitive and partner data before it reaches an AI model, flags cross-border transfers under Quebec Law 25, and produces a signed receipt for every interaction. Built for Canadian nonprofits and mission-driven organizations.",
   openGraph: {
-    title: "NorthClaw — Compliance-First AI Agent Framework",
+    title: "NorthClaw — The Clear Box",
     description:
-      "Build, deploy, and govern AI agents with built-in Canadian regulatory compliance. PIPEDA, CASL, and Law 25 guardrails from day one.",
+      "Visibility, control, and audit evidence for every AI interaction. Canadian sovereignty-first. Grounded in Quebec Law 25, PIPEDA, and the OPC's nine generative AI principles.",
     url: "https://northclaw.org",
     siteName: "NorthClaw",
     type: "website",
@@ -36,15 +36,15 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "NorthClaw — Compliance-First AI Agents for Canadian Enterprise",
+        alt: "NorthClaw — The Clear Box. Canadian AI data governance.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "NorthClaw — Compliance-First AI Agent Framework",
+    title: "NorthClaw — The Clear Box",
     description:
-      "Build, deploy, and govern AI agents with built-in Canadian regulatory compliance.",
+      "Catch sensitive data before it reaches an AI model. Flag cross-border transfers. Produce a signed receipt for every interaction.",
     images: ["/og-image.png"],
   },
   robots: {
@@ -57,21 +57,14 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name: "NorthClaw",
-  applicationCategory: "DeveloperApplication",
-  operatingSystem: "Linux, macOS",
+  applicationCategory: "SecurityApplication",
   description:
-    "Compliance-first AI agent framework for Canadian enterprise. CASL consent management, PIPEDA audit trails, default-deny networking.",
+    "NorthClaw is the clear box: a Canadian sovereignty-first AI data governance layer that catches sensitive and partner data before it reaches an AI model, flags cross-border transfers under Quebec Law 25, and produces a signed receipt for every interaction.",
   url: "https://northclaw.org",
-  license: "https://opensource.org/licenses/MIT",
   author: {
     "@type": "Organization",
     name: "AI for Canadians",
     url: "https://aiforcanadians.org",
-  },
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "CAD",
   },
 };
 

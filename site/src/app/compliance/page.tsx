@@ -2,149 +2,201 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "NorthClaw Compliance — PIPEDA, CASL & Law 25 Control Mapping",
+  title: "NorthClaw — How we map to Canadian privacy law",
   description:
-    "Mapping NorthClaw's technical controls to Canadian privacy regulations — PIPEDA's 10 Fair Information Principles, CASL electronic messaging rules, and Quebec's Law 25.",
+    "How NorthClaw's clear-box controls map to Quebec Law 25 §17, the OPC's nine generative AI principles, PIPEDA, and the CLOUD Act sovereignty gap. Visibility, control, and evidence — not legal advice.",
 };
 
-const PIPEDA_PRINCIPLES = [
+// --- Data ---
+
+const OPC_PRINCIPLES = [
   {
     num: "01",
-    name: "Accountability",
-    description: "Organization responsible for personal information under its control",
-    control: "Tamper-evident audit log with SHA-256 hash chain, designated data controller logging",
-    badge: "Enforced",
+    name: "Legal authority and consent",
+    requirement:
+      "Organizations must have legal authority or meaningful consent before using personal information with a generative AI tool.",
+    control:
+      "NorthClaw surfaces consent state per interaction in the clear receipt. When consent is pending or absent, the interaction is flagged before data leaves your org.",
+    badge: "Flagged",
   },
   {
     num: "02",
-    name: "Identifying Purposes",
-    description: "Purposes identified at or before time of collection",
-    control: "CASL consent gate classifies commercial vs transactional, purpose recorded per message",
-    badge: "Built-in",
+    name: "Appropriate purposes",
+    requirement:
+      "Use of personal information with AI tools must be limited to the purpose for which it was collected.",
+    control:
+      "The clear receipt records the stated purpose at the point of input. Mismatched purposes are surfaced in the audit log.",
+    badge: "Logged",
   },
   {
     num: "03",
-    name: "Consent",
-    description: "Knowledge and consent required for collection, use, or disclosure",
-    control: "Real-time consent verification before every outbound message, consent database on host",
-    badge: "Enforced",
+    name: "Necessity and proportionality",
+    requirement:
+      "Only the minimum necessary personal information should be included in AI prompts.",
+    control:
+      "NorthClaw detects sensitive data categories in inputs and nudges staff to reduce scope before the prompt is sent.",
+    badge: "Detected",
   },
   {
     num: "04",
-    name: "Limiting Collection",
-    description: "Collection limited to what is necessary for identified purposes",
-    control: "Default-deny egress, agents can only access explicitly allowed data",
-    badge: "Enforced",
+    name: "Openness",
+    requirement:
+      "Organizations must be transparent about how they use AI and what happens to personal information.",
+    control:
+      "The clear receipt is a human-readable, signed record of every AI interaction — what went in, what model processed it, what jurisdiction it ran in. Openness by design.",
+    badge: "Built-in",
   },
   {
     num: "05",
-    name: "Limiting Use, Disclosure, Retention",
-    description: "Personal info used only for identified purposes, retained only as needed",
-    control: "Container isolation (agents can't see other agents' data), 120s hard timeout destroys containers",
-    badge: "Enforced",
+    name: "Accountability",
+    requirement:
+      "Organizations remain accountable for personal information processed through third-party AI tools.",
+    control:
+      "The tamper-evident audit log provides a complete chain of custody. Your privacy officer can produce interaction records for any OPC inquiry.",
+    badge: "Built-in",
   },
   {
     num: "06",
-    name: "Accuracy",
-    description: "Personal information kept accurate, complete, and up-to-date",
-    control: "Consent database maintained on host with versioned records",
-    badge: "Host-level",
+    name: "Individual access",
+    requirement:
+      "Individuals have a right to know whether their personal information has been used with AI tools.",
+    control:
+      "The clear receipt log is exportable and maps to individual interactions, supporting subject-access requests.",
+    badge: "Logged",
   },
   {
     num: "07",
-    name: "Safeguards",
-    description: "Protected by security safeguards appropriate to sensitivity",
-    control: "5-layer security model (container, network, credentials, audit, compliance)",
-    badge: "Enforced",
+    name: "Limiting collection",
+    requirement:
+      "Personal information should not be collected or retained by AI vendors beyond what is necessary.",
+    control:
+      "NorthClaw flags inputs where vendor data-handling terms — no-train clauses, retention limits, sub-processor lists — are absent or unverified.",
+    badge: "Flagged",
   },
   {
     num: "08",
-    name: "Openness",
-    description: "Policies and practices readily available to individuals",
-    control: "Open source (MIT), all security controls inspectable",
-    badge: "Built-in",
+    name: "Accuracy",
+    requirement:
+      "Personal information used with AI tools should be accurate and up to date.",
+    control:
+      "Out of direct scope for NorthClaw — accuracy is the organization's responsibility. The clear receipt records the data state at the time of input.",
+    badge: "Logged",
   },
   {
     num: "09",
-    name: "Individual Access",
-    description: "Right to access and challenge accuracy of personal information",
-    control: "/consent-export skill exports all consent records (JSON, CSV, text)",
-    badge: "Built-in",
-  },
-  {
-    num: "10",
-    name: "Challenging Compliance",
-    description: "Ability to challenge an organization's compliance with these principles",
-    control: "Tamper-evident audit log provides complete evidence chain for regulators",
-    badge: "Enforced",
-  },
-];
-
-const CASL_REQUIREMENTS = [
-  {
-    name: "Express Consent",
-    description: "Explicit permission required before sending commercial electronic messages",
-    control: "Consent gate requires express consent for commercial messages, records consent type and timestamp",
-    badge: "Enforced",
-  },
-  {
-    name: "Implied Consent",
-    description: "Permitted in limited circumstances with existing business relationship",
-    control: "Jurisdiction detection with automatic implied consent rules, time-limited tracking",
-    badge: "Built-in",
-  },
-  {
-    name: "Commercial Electronic Messages",
-    description: "CEMs must include sender identification, contact info, and unsubscribe mechanism",
-    control: "Automatic CASL field injection (sender ID, unsubscribe mechanism, physical address)",
-    badge: "Enforced",
-  },
-  {
-    name: "Unsubscribe Mechanism",
-    description: "Functional unsubscribe in every CEM, processed within 10 business days",
-    control: "Built into CASL consent gate, processed within 10 business days",
+    name: "Safeguards",
+    requirement:
+      "Appropriate technical and organizational safeguards must be in place before personal information is shared with an AI system.",
+    control:
+      "NorthClaw is the safeguard layer: catch, flag, redact, and receipt before data reaches the model. Detection runs on-device via Private AI/Presidio — data does not transit an additional cloud.",
     badge: "Built-in",
   },
 ];
 
-const LAW25_REQUIREMENTS = [
+const LAW25_FACTORS = [
   {
-    name: "Privacy Impact Assessment",
-    description: "PIA required for projects involving personal information",
-    control: "Audit log provides complete record for PIA",
-    badge: "Built-in",
+    factor: "§17 Factor 1 — Sensitivity",
+    requirement:
+      "The PIA must assess the sensitivity of the personal information being transferred outside Quebec.",
+    control:
+      "NorthClaw classifies input data by sensitivity category (partner data, client PII, health-adjacent, financial). The clear receipt records the classification at the moment of input.",
+    badge: "Detected",
   },
   {
-    name: "Consent for Communication",
-    description: "Consent required under Quebec-specific rules",
-    control: "Consent gate supports Quebec-specific consent requirements",
-    badge: "Enforced",
+    factor: "§17 Factor 2 — Purpose",
+    requirement:
+      "The transfer must be necessary for a legitimate purpose.",
+    control:
+      "Purpose is recorded in the clear receipt. Transfers flagged as lacking a documented purpose are surfaced to your privacy officer.",
+    badge: "Logged",
   },
   {
-    name: "Data Residency",
-    description: "Personal information must be handled with jurisdictional awareness",
-    control: "Canadian infrastructure, data stays on Canadian servers",
-    badge: "Host-level",
+    factor: "§17 Factor 3 — Protection measures (contractual)",
+    requirement:
+      "The organization must have a written agreement with the recipient that ensures adequate protection — including no-train clauses, data-retention limits, sub-processor lists, breach notification, and audit rights.",
+    control:
+      "NorthClaw's AI Assessment maps every AI tool your org uses against its vendor agreement. The most common gap: consumer and free-tier tools lack DPAs entirely. This is the §17 Factor 3 deficiency that creates real legal exposure.",
+    badge: "Audited",
   },
   {
-    name: "Incident Notification",
-    description: "Breach notification obligations under Law 25",
-    control: "Tamper-evident audit enables rapid incident response and notification",
-    badge: "Built-in",
-  },
-  {
-    name: "Right to Data Portability",
-    description: "Individuals can request their data in a transferable format",
-    control: "/consent-export provides data in standard formats",
+    factor: "§17 Factor 4 — Destination-state legal framework",
+    requirement:
+      "The organization must assess whether the destination state offers protection equivalent to Quebec's. If not, the transfer requires additional mitigation.",
+    control:
+      "The clear receipt displays the jurisdiction of every model used (e.g., 'Anthropic — US CLOUD Act jurisdiction'). Neither ChatGPT nor Claude offers true Canadian sovereignty: both are US companies subject to CLOUD Act compulsion regardless of where data is stored. NorthClaw surfaces this at the point of transfer, not after the fact.",
     badge: "Built-in",
   },
 ];
+
+const CLOUD_ACT_POINTS = [
+  {
+    title: "Residency is not sovereignty",
+    detail:
+      "A US company storing data on Canadian servers is still subject to CLOUD Act compulsion through US legal process. Storing data in Canada with a US vendor does not eliminate cross-border risk under Quebec Law 25 §17.",
+  },
+  {
+    title: "What NorthClaw does",
+    detail:
+      "NorthClaw labels every AI interaction with the model's jurisdiction and CLOUD Act exposure status. This is the information your privacy officer needs for the §17 Factor 4 assessment — without having to research it themselves for every tool your team uses.",
+  },
+  {
+    title: "Sovereignty-critical routing",
+    detail:
+      "For workloads where CLOUD Act exposure is unacceptable, NorthClaw can route to Canadian-hosted or training-data-transparent models (such as AI2's OLMo series) and display their published data provenance. The clear receipt records which model processed the interaction and why.",
+  },
+];
+
+const HONEST_CLAIMS = [
+  {
+    can: true,
+    claim: "Gives your org visibility into what personal information staff send to AI tools",
+  },
+  {
+    can: true,
+    claim:
+      "Catches cross-border personal information transfers before they happen and flags them against Quebec Law 25 §17",
+  },
+  {
+    can: true,
+    claim:
+      "Produces signed, tamper-evident audit evidence for a Law 25 PIA or OPC inquiry",
+  },
+  {
+    can: true,
+    claim:
+      "Operationalizes the OPC's accountability, openness, limiting-collection, and safeguards principles in your day-to-day AI use",
+  },
+  {
+    can: true,
+    claim:
+      "Identifies missing contractual protections (DPA, no-train, sub-processor lists) in your vendor agreements — the Factor 3 gap",
+  },
+  {
+    can: false,
+    claim:
+      "Makes you compliant with Law 25 or PIPEDA. Compliance is your organization's non-delegable duty. NorthClaw provides visibility, control, and evidence — not liability transfer.",
+  },
+  {
+    can: false,
+    claim:
+      "Eliminates legal risk. NorthClaw reduces exposure; it does not transfer liability to us.",
+  },
+  {
+    can: false,
+    claim:
+      "Guarantees Canadian data residency. We can route to Canadian-hosted models, but residency alone does not equal sovereignty under the CLOUD Act.",
+  },
+];
+
+// --- Components ---
 
 function BadgeColor({ badge }: { badge: string }) {
   const styles: Record<string, string> = {
-    Enforced: "bg-red-500/15 text-red-400 border-red-500/20",
     "Built-in": "bg-emerald-500/15 text-emerald-400 border-emerald-500/20",
-    "Host-level": "bg-amber-500/15 text-amber-400 border-amber-500/20",
+    Detected: "bg-red-500/15 text-red-400 border-red-500/20",
+    Flagged: "bg-amber-500/15 text-amber-400 border-amber-500/20",
+    Logged: "bg-blue-500/15 text-blue-400 border-blue-500/20",
+    Audited: "bg-purple-500/15 text-purple-400 border-purple-500/20",
   };
   return (
     <span
@@ -152,6 +204,45 @@ function BadgeColor({ badge }: { badge: string }) {
     >
       {badge}
     </span>
+  );
+}
+
+function ControlRow({
+  num,
+  name,
+  requirement,
+  control,
+  badge,
+}: {
+  num?: string;
+  name: string;
+  requirement: string;
+  control: string;
+  badge: string;
+}) {
+  return (
+    <div className="group relative p-5 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-red-500/20 transition-all duration-300">
+      <div className="flex flex-col md:flex-row md:items-start gap-4">
+        <div className="flex items-start gap-3 md:w-[38%] flex-shrink-0">
+          {num && (
+            <span className="text-[11px] font-mono text-red-500/60 mt-0.5 flex-shrink-0">
+              {num}
+            </span>
+          )}
+          <div>
+            <h3 className="text-sm font-semibold text-white">{name}</h3>
+            <p className="text-[12px] text-gray-600 mt-0.5 leading-relaxed">{requirement}</p>
+          </div>
+        </div>
+        <div className="flex-1 flex items-start justify-between gap-3">
+          <p className="text-[13px] text-gray-400 leading-relaxed">{control}</p>
+          <div className="flex-shrink-0 mt-0.5">
+            <BadgeColor badge={badge} />
+          </div>
+        </div>
+      </div>
+      <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-red-500/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+    </div>
   );
 }
 
@@ -167,7 +258,9 @@ export default function CompliancePage() {
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div
           className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] rounded-full"
-          style={{ background: "radial-gradient(ellipse, rgba(239,68,68,0.04) 0%, transparent 70%)" }}
+          style={{
+            background: "radial-gradient(ellipse, rgba(239,68,68,0.04) 0%, transparent 70%)",
+          }}
         />
       </div>
 
@@ -189,22 +282,15 @@ export default function CompliancePage() {
               <Link href="/" className="text-[13px] text-gray-500 hover:text-gray-300 transition-colors">
                 Home
               </Link>
-              <Link href="/compare" className="text-[13px] text-gray-500 hover:text-gray-300 transition-colors">
-                Compare
-              </Link>
-              <span className="text-[13px] text-white">Compliance</span>
+              <span className="text-[13px] text-white">Regulatory mapping</span>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <a
-              href="https://github.com/ai-for-canadians/northclaw"
-              target="_blank"
-              rel="noopener"
-              className="text-[12px] font-medium border border-white/[0.1] hover:border-white/[0.2] text-gray-300 px-4 py-1.5 rounded-md transition-colors hover:bg-white/[0.03]"
-            >
-              GitHub
-            </a>
-          </div>
+          <a
+            href="mailto:hello@northclaw.org"
+            className="text-[12px] font-medium bg-red-600 hover:bg-red-500 text-white px-4 py-1.5 rounded-md transition-colors"
+          >
+            Get the audit
+          </a>
         </div>
       </nav>
 
@@ -213,135 +299,163 @@ export default function CompliancePage() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-red-500/20 bg-red-500/5 mb-6">
             <span className="text-[11px] text-red-400 font-medium">
-              PIPEDA + CASL + Law 25
+              Quebec Law 25 · OPC 9 principles · PIPEDA · CLOUD Act
             </span>
           </div>
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] mb-6">
-            <span className="text-white">Compliance control</span>{" "}
+            <span className="text-white">How NorthClaw maps to</span>{" "}
             <span className="bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
-              mapping
+              Canadian privacy law
             </span>
           </h1>
           <p className="text-base text-gray-500 max-w-2xl mx-auto leading-relaxed">
-            Every NorthClaw technical control mapped to the Canadian privacy regulation it satisfies.
-            Forward this page to your legal team.
+            AIDA is dead. The rules that bind Canadian organizations today are privacy rules. This page
+            shows how NorthClaw&apos;s clear-box controls map to the regulations that apply when your
+            staff sends data to an AI model.
+          </p>
+          <p className="text-[12px] text-gray-700 max-w-xl mx-auto mt-4">
+            Visibility, control, and evidence only. Nothing on this page is legal advice, and NorthClaw
+            does not make your organization compliant — that is your non-delegable duty.
           </p>
 
           {/* Legend */}
-          <div className="flex items-center justify-center gap-4 mt-8">
-            <div className="flex items-center gap-2">
-              <BadgeColor badge="Enforced" />
-              <span className="text-[11px] text-gray-600">Runtime-enforced</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <BadgeColor badge="Built-in" />
-              <span className="text-[11px] text-gray-600">Architecture-level</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <BadgeColor badge="Host-level" />
-              <span className="text-[11px] text-gray-600">Host configuration</span>
-            </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
+            {[
+              { badge: "Built-in", label: "Architecture-level" },
+              { badge: "Detected", label: "Detects at input" },
+              { badge: "Flagged", label: "Flags for review" },
+              { badge: "Logged", label: "Logged in receipt" },
+              { badge: "Audited", label: "Assessed in AI audit" },
+            ].map(({ badge, label }) => (
+              <div key={badge} className="flex items-center gap-2">
+                <BadgeColor badge={badge} />
+                <span className="text-[11px] text-gray-600">{label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* PIPEDA Section */}
+      {/* OPC 9 Principles */}
       <section className="px-6 pb-20">
         <div className="max-w-5xl mx-auto">
           <div className="mb-8">
             <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight mb-2">
-              PIPEDA — 10 Fair Information Principles
+              OPC 9 Generative AI Principles
             </h2>
-            <p className="text-sm text-gray-500">
-              Canada&apos;s federal private-sector privacy law. Each principle maps to a concrete
-              NorthClaw control.
+            <p className="text-sm text-gray-500 max-w-2xl leading-relaxed">
+              Canada&apos;s Privacy Commissioner and provincial counterparts published nine principles
+              for generative AI use in 2023. These are not hard law, but they represent the OPC&apos;s
+              current enforcement posture and the standard a compliant organization would meet.
+              NorthClaw operationalizes the four most actionable ones at the tool level.
             </p>
           </div>
           <div className="space-y-3">
-            {PIPEDA_PRINCIPLES.map((p) => (
+            {OPC_PRINCIPLES.map((p) => (
+              <ControlRow key={p.num} {...p} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Quebec Law 25 §17 */}
+      <section className="px-6 pb-20 border-t border-white/[0.04] pt-16">
+        <div className="max-w-5xl mx-auto">
+          <div className="mb-8">
+            <div className="inline-flex items-center gap-2 mb-3">
+              <span className="text-[10px] font-mono text-red-500/60 uppercase tracking-widest">
+                The sharpest wedge
+              </span>
+            </div>
+            <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight mb-2">
+              Quebec Law 25 §17 — The four factors
+            </h2>
+            <p className="text-sm text-gray-500 max-w-2xl leading-relaxed">
+              Law 25 §17 makes a Privacy Impact Assessment legally mandatory BEFORE any personal
+              information is communicated outside Quebec. A US-hosted LLM qualifies as a cross-border
+              transfer. The PIA must weigh four factors. Fines: up to C$25M or 4% of worldwide
+              turnover — the only Canadian privacy regime with GDPR-scale penalties in force.
+            </p>
+            <p className="text-[12px] text-gray-600 mt-3">
+              Note: §17 does not name LLMs by name. The mapping below is well-reasoned analysis, not
+              black-letter text. Present this to your legal counsel.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {LAW25_FACTORS.map((f) => (
+              <ControlRow
+                key={f.factor}
+                name={f.factor}
+                requirement={f.requirement}
+                control={f.control}
+                badge={f.badge}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CLOUD Act */}
+      <section className="px-6 pb-20 border-t border-white/[0.04] pt-16">
+        <div className="max-w-5xl mx-auto">
+          <div className="mb-8">
+            <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight mb-2">
+              The CLOUD Act sovereignty gap
+            </h2>
+            <p className="text-sm text-gray-500 max-w-2xl leading-relaxed">
+              The US CLOUD Act allows US authorities to compel US companies to produce data held
+              anywhere in the world, subject to US legal process. This means that neither ChatGPT nor
+              Claude offers true Canadian data sovereignty, regardless of where the data is stored.
+              Under Quebec Law 25 §17 Factor 4, this is a material consideration for any org
+              conducting a PIA before a cross-border transfer.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {CLOUD_ACT_POINTS.map((p) => (
               <div
-                key={p.num}
-                className="group relative p-5 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-red-500/20 transition-all duration-300"
+                key={p.title}
+                className="p-5 rounded-xl border border-white/[0.06] bg-white/[0.02]"
               >
-                <div className="flex flex-col md:flex-row md:items-start gap-4">
-                  <div className="flex items-start gap-3 md:w-1/3 flex-shrink-0">
-                    <span className="text-[11px] font-mono text-red-500/60 mt-0.5">{p.num}</span>
-                    <div>
-                      <h3 className="text-sm font-semibold text-white">{p.name}</h3>
-                      <p className="text-[12px] text-gray-600 mt-0.5 leading-relaxed">
-                        {p.description}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex-1 flex items-start justify-between gap-3">
-                    <p className="text-[13px] text-gray-400 leading-relaxed">{p.control}</p>
-                    <div className="flex-shrink-0 mt-0.5">
-                      <BadgeColor badge={p.badge} />
-                    </div>
-                  </div>
-                </div>
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-red-500/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                <h3 className="text-sm font-semibold text-white mb-2">{p.title}</h3>
+                <p className="text-[13px] text-gray-500 leading-relaxed">{p.detail}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CASL Section */}
-      <section className="px-6 pb-20">
-        <div className="max-w-5xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight mb-2">
-              CASL — Canada&apos;s Anti-Spam Legislation
+      {/* Honest claims */}
+      <section className="px-6 pb-20 border-t border-white/[0.04] pt-16">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <span className="text-[11px] font-mono text-red-500/60 uppercase tracking-widest">
+              What we will and won&apos;t say
+            </span>
+            <h2 className="text-2xl font-bold mt-3 tracking-tight">
+              Honest claims only
             </h2>
-            <p className="text-sm text-gray-500">
-              Requirements for sending commercial electronic messages. NorthClaw&apos;s consent gate
-              handles these at runtime.
+            <p className="text-sm text-gray-500 mt-3 max-w-lg mx-auto">
+              The rules around AI and privacy are still being written. We won&apos;t overstate what
+              NorthClaw does — and we won&apos;t understate the exposure your org carries when staff
+              paste client data into a US AI tool without contractual protections.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {CASL_REQUIREMENTS.map((r) => (
+          <div className="space-y-3">
+            {HONEST_CLAIMS.map((c, i) => (
               <div
-                key={r.name}
-                className="group relative p-5 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-red-500/20 transition-all duration-300"
+                key={i}
+                className="flex items-start gap-4 p-4 rounded-lg border border-white/[0.06] bg-white/[0.02]"
               >
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <h3 className="text-sm font-semibold text-white">{r.name}</h3>
-                  <BadgeColor badge={r.badge} />
-                </div>
-                <p className="text-[12px] text-gray-600 mb-3">{r.description}</p>
-                <p className="text-[13px] text-gray-400 leading-relaxed">{r.control}</p>
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-red-500/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Law 25 Section */}
-      <section className="px-6 pb-20">
-        <div className="max-w-5xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight mb-2">
-              Law 25 — Quebec Privacy Modernization
-            </h2>
-            <p className="text-sm text-gray-500">
-              Quebec&apos;s privacy law with stricter consent and data residency requirements.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {LAW25_REQUIREMENTS.map((r) => (
-              <div
-                key={r.name}
-                className="group relative p-5 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-red-500/20 transition-all duration-300"
-              >
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <h3 className="text-sm font-semibold text-white">{r.name}</h3>
-                  <BadgeColor badge={r.badge} />
-                </div>
-                <p className="text-[12px] text-gray-600 mb-3">{r.description}</p>
-                <p className="text-[13px] text-gray-400 leading-relaxed">{r.control}</p>
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-red-500/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                <span
+                  className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold mt-0.5 ${
+                    c.can
+                      ? "bg-green-500/10 text-green-400"
+                      : "bg-red-500/10 text-red-400"
+                  }`}
+                >
+                  {c.can ? "✓" : "✗"}
+                </span>
+                <p className="text-[13px] text-gray-400 leading-relaxed">{c.claim}</p>
               </div>
             ))}
           </div>
@@ -349,31 +463,31 @@ export default function CompliancePage() {
       </section>
 
       {/* CTA */}
-      <section className="px-6 pb-24">
+      <section className="px-6 pb-24 border-t border-white/[0.04] pt-16">
         <div className="max-w-3xl mx-auto text-center">
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-10">
             <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight mb-3">
-              Forward this page to your legal team
+              Start with a free AI Assessment
             </h2>
             <p className="text-sm text-gray-500 mb-8 max-w-lg mx-auto">
-              Every control listed above is implemented in code, not policy documents.
-              Your legal team can verify each one in the open-source repository.
+              A 30–60 minute pro-bono session for mission-driven Canadian orgs. We map where your
+              org sends data to AI, surface the §17 Factor 3 gaps in your vendor agreements, and
+              give you a game plan — including where AI can increase revenue and reduce workload.
+              Privacy exposure is one input, not the headline.
             </p>
             <div className="flex items-center justify-center gap-3">
-              <a
-                href="https://github.com/ai-for-canadians/northclaw"
-                target="_blank"
-                rel="noopener"
+              <Link
+                href="/"
                 className="border border-white/[0.1] hover:border-white/[0.2] text-gray-300 text-sm font-medium px-6 py-2.5 rounded-lg transition-all hover:bg-white/[0.03]"
               >
-                View on GitHub
-              </a>
-              <Link
-                href="/#get-started"
+                Back to home
+              </Link>
+              <a
+                href="mailto:hello@northclaw.org"
                 className="bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition-all hover:shadow-lg hover:shadow-red-600/20"
               >
-                Get Started
-              </Link>
+                Request a free AI Assessment
+              </a>
             </div>
           </div>
         </div>
@@ -381,11 +495,29 @@ export default function CompliancePage() {
 
       {/* Footer */}
       <footer className="border-t border-white/[0.04] py-8 px-6">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <span className="text-[12px] text-gray-600">
-            NorthClaw — Compliance-first AI agents for Canadian enterprise
-          </span>
-          <span className="text-[12px] text-gray-600">MIT License</span>
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="text-base">🍁</span>
+            <span className="text-sm font-semibold tracking-tight">
+              <span className="text-gray-400">north</span>
+              <span className="text-red-500">claw</span>
+            </span>
+            <span className="text-[11px] text-gray-600 ml-2">by AI for Canadians</span>
+          </div>
+          <div className="flex items-center gap-5">
+            <Link href="/" className="text-[12px] text-gray-600 hover:text-gray-400 transition-colors">
+              Home
+            </Link>
+            <a
+              href="mailto:hello@northclaw.org"
+              className="text-[12px] text-gray-600 hover:text-gray-400 transition-colors"
+            >
+              Contact
+            </a>
+          </div>
+          <p className="text-[11px] text-gray-700">
+            Visibility, control, and evidence. Not legal advice.
+          </p>
         </div>
       </footer>
     </div>
